@@ -1,0 +1,21 @@
+{
+  "name": "historias-clinicas-vue",
+  "version": "1.0.0",
+  "description": "Sistema de historias clínicas del Policlínico ULEAM (Vue 3 + Vite)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "jspdf": "^4.2.1",
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.3"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.11",
+    "vite": "^8.4.0"
+  },
+  "private": true,
+  "type": "module"
+}
