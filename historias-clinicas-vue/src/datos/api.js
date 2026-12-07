@@ -39,10 +39,21 @@ export async function llamar(metodo, ruta, cuerpo) {
     cerrarSesion(respuesta.status === 401 ? "expirada" : "suspendida");
   }
 
+  //502, 503 y 504 los manda el servicio de internet cuando la API todavía no responde (por ejemplo, si estaba apagada por no usarse y está despertando)
+  if (!respuesta.ok && [502, 503, 504].includes(respuesta.status) && !(datos && datos.error)) {
+    return { ok: false, error: "El servidor está iniciando. Espera un minuto e inténtalo de nuevo." };
+  }
+
   if (!respuesta.ok) {
     return { ok: false, error: (datos && datos.error) || "Ocurrió un error en el servidor." };
   }
   return { ok: true, datos: datos };
+}
+
+//despierta la API si estaba apagada (los servicios gratis de internet apagan lo que no se usa y tardan en volver a encenderlo)
+//se llama al abrir el login, para que cuando la persona termine de escribir su usuario la API ya esté lista; no importa la respuesta
+export function despertarServidor() {
+  fetch("/api/estado").catch(function () {});
 }
 
 //usuarios y sesión

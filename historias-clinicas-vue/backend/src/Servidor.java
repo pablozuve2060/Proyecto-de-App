@@ -16,6 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 //escucha en http://localhost:8080
 //
 //rutas:
+//  GET  /api/estado                    (sin sesión)              -> { ok: true }  sirve para saber si la API está encendida
 //  POST /api/login                     { usuario, contrasena }  -> { token, usuario }
 //  POST /api/logout                                              -> { ok }
 //  GET  /api/sesion                                              -> { usuario }  (sirve para saber si la sesión sigue valida)
@@ -36,8 +37,13 @@ public class Servidor {
     private static final SecureRandom azar = new SecureRandom();
 
     public static void main(String[] args) throws IOException {
-        int puerto = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
-        Path archivo = Path.of(args.length > 1 ? args[1] : "datos.json");
+        //el puerto y el archivo de datos se pueden dar de tres formas (en este orden): como argumento, como variable de entorno, o el valor de siempre
+        //- PORT: los servicios en internet (como Render) dicen por aquí en qué puerto hay que escuchar
+        //- DATOS_ARCHIVO: dónde guardar los datos
+        String puertoEntorno = System.getenv("PORT");
+        String archivoEntorno = System.getenv("DATOS_ARCHIVO");
+        int puerto = args.length > 0 ? Integer.parseInt(args[0]) : (puertoEntorno != null ? Integer.parseInt(puertoEntorno) : 8080);
+        Path archivo = Path.of(args.length > 1 ? args[1] : (archivoEntorno != null ? archivoEntorno : "datos.json"));
         almacen = new Almacen(archivo);
 
         HttpServer servidor = HttpServer.create(new InetSocketAddress(puerto), 0);
@@ -66,7 +72,10 @@ public class Servidor {
     }
 
     private static void enrutar(HttpExchange ex, String metodo, String ruta) throws IOException {
-        //login: es la única ruta que no pide sesión
+        //estado: sirve para saber si la API está encendida (y para despertarla si el servicio la apagó por no usarse), no pide sesión
+        if (metodo.equals("GET") && ruta.equals("/api/estado")) { responder(ex, 200, Map.of("ok", true)); return; }
+
+        //login: la otra ruta que no pide sesión
         if (metodo.equals("POST") && ruta.equals("/api/login")) { login(ex); return; }
 
         //todas las demás piden un token válido y una cuenta que siga activa

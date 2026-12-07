@@ -77,7 +77,11 @@ public class Almacen {
     //los mismos usuarios con los que arrancaba el frontend
     //los 4 del wireframe no tienen contraseña (null): solo llenan la tabla y no pueden iniciar sesión
     private void usuariosIniciales() {
-        agregarInicial("admin", "Admin123", "administrador", "Admin. Alfredo Caicedo", true, true);
+        //la contraseña del administrador se puede cambiar con la variable de entorno CLAVE_ADMIN (útil al publicar el sistema en internet,
+        //para no dejar la contraseña de prueba); si no existe, es Admin123
+        String claveAdmin = System.getenv("CLAVE_ADMIN");
+        if (claveAdmin == null || claveAdmin.length() < 8) claveAdmin = "Admin123";
+        agregarInicial("admin", claveAdmin, "administrador", "Admin. Alfredo Caicedo", true, true);
         agregarInicial("medico", "Medico123", "medico", "Dr. Juan Pérez", true, false);
         agregarInicial("recepcion", "Recepcion123", "recepcion", "Recep. Julio Rodríguez", true, false);
         agregarInicial("María Solórzano", null, "medico", "María Solórzano", true, false);
