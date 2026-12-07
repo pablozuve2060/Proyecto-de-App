@@ -5,7 +5,7 @@ import CampoTexto from "../components/CampoTexto.vue";
 import AvisoFormulario from "../components/AvisoFormulario.vue";
 import { useFormulario } from "../composables/useFormulario";
 import { validarUsuarioLogin, validarContrasenaLogin } from "../utils/validaciones";
-import { despertarServidor, iniciarSesion } from "../datos/api";
+import { iniciarSesion } from "../datos/api";
 import { guardarSesion } from "../stores/sesion";
 import logo from "../assets/logo.png";
 
@@ -18,16 +18,11 @@ const { valores, errores, aviso, validarCampo, validarTodo, mostrarAviso } = use
   { usuario: "", contrasena: "" }
 );
 
-//se despierta la API (por si estaba apagada), mientras la persona escribe
-despertarServidor();
-
 //si se llegó aquí porque el sistema cerró la sesión, se le explica por qué
 if (route.query.motivo === "suspendida") {
   mostrarAviso("error", "Tu cuenta fue suspendida. Contacta al administrador.");
 } else if (route.query.motivo === "expirada") {
   mostrarAviso("error", "Tu sesión terminó. Vuelve a iniciar sesión.");
-} else if (route.query.motivo === "sinservidor") {
-  mostrarAviso("error", "No se pudo conectar con el servidor. Revisa que la API esté encendida.");
 }
 
 //al presionar "Ingresar"

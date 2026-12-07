@@ -1,5 +1,5 @@
 import { createRouter, createWebHashHistory } from "vue-router";
-import { sesion, cerrarSesion } from "../stores/sesion";
+import { sesion } from "../stores/sesion";
 import { revisarSesion } from "../datos/api";
 
 import LoginView from "../views/LoginView.vue";
@@ -83,21 +83,15 @@ router.beforeEach(async function (destino) {
   //si nadie ha iniciado sesión, se manda al login
   if (!sesion.usuario) return { name: "login" };
 
-  //se le pregunta a la api si la sesión sigue valida y quién es de verdad
+  //se revisa que la sesión siga válida y quién es de verdad (con los datos guardados ahora)
   const resultado = await revisarSesion();
-
-  //si la api no respondió (apagada), no se puede saber: se manda al login con el motivo
-  if (!resultado.ok && /conectar/.test(resultado.error)) {
-    cerrarSesion();
-    return { name: "login", query: { motivo: "sinservidor" } };
-  }
 
   //si la sesión ya no sirve (suspendida o vencida), api.js ya la cerró: se manda al login con el motivo
   if (!resultado.ok) {
     return { name: "login", query: { motivo: sesion.perdida || "expirada" } };
   }
 
-  //el usuario y el rol se toman de lo que dice la api, no de lo guardado en el navegador
+  //el usuario y el rol se toman de los datos guardados, no de lo que quedó en la sesión
   sesion.usuario = resultado.datos.usuario;
 
   //si inició sesión pero esa pantalla no es de su rol, se manda a su menú

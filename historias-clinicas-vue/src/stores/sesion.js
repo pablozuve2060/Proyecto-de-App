@@ -1,8 +1,7 @@
 import { reactive } from "vue";
 
-//guarda quién inició sesión y el token que le dio el servidor
+//guarda quién inició sesión (y un token que marca que la sesión está abierta)
 //se usa sessionStorage para que la sesión no se pierda al recargar la página (dura mientras la pestaña esté abierta)
-//el token es lo que prueba ante la api que la sesión es de verdad: sin él, la api responde 401
 const CLAVE = "sesionHistoriasClinicas";
 
 //lee la sesión guardada, si hay una
@@ -40,14 +39,9 @@ export function guardarSesion(usuario, token) {
   }
 }
 
-//cierra la sesión (aquí y en el servidor)
+//cierra la sesión
 //- motivo: solo se pone cuando la sesión la cerró el sistema y no la persona
 export function cerrarSesion(motivo) {
-  //se le avisa al servidor para que el token deje de servir (si falla no importa, el token igual queda borrado aquí)
-  if (sesion.token) {
-    fetch("/api/logout", { method: "POST", headers: { Authorization: "Bearer " + sesion.token } }).catch(function () {});
-  }
-
   sesion.usuario = null;
   sesion.token = null;
   sesion.perdida = motivo || null;

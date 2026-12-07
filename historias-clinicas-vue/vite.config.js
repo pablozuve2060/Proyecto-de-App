@@ -2,13 +2,17 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 
 //configuración de vite: se activa el plugin de vue
-//y todo lo que empiece con /api se manda a la api en java (que corre en el puerto 8080)
-//así el navegador cree que todo viene del mismo lugar y no hace falta configurar CORS
+//y lo que empiece con /ws se manda al servicio web de MedlinePlus (api online) mientras se programa
+//(ya publicado, esto lo hace vercel.json). Así el navegador cree que todo viene del mismo lugar y no hay problemas de CORS
+//la variable NLM_URL permite apuntar a otro servidor, útil para hacer pruebas sin internet
 export default defineConfig({
   plugins: [vue()],
   server: {
     proxy: {
-      "/api": "http://localhost:8080"
+      "/ws": {
+        target: process.env.NLM_URL || "https://wsearch.nlm.nih.gov",
+        changeOrigin: true
+      }
     }
   }
 });
