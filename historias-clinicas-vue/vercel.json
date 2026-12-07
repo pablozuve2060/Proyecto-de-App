@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://CAMBIA-ESTO.onrender.com/api/:path*"
+      "destination": "https://proyecto-de-app.onrender.com/api/:path*"
     }
   ]
 }
